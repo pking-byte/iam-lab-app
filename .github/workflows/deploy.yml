@@ -1,0 +1,17 @@
+name: deploy
+on: push
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+      AWS_REGION: eu-west-2
+      AWS_WEB_IDENTITY_TOKEN_FILE: /tmp/gh-token
+    steps:
+      - name: Swap the GitHub token for an AWS session
+        run: |
+          curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r '.value' > "$AWS_WEB_IDENTITY_TOKEN_FILE"
+          aws sts get-caller-identity --query Arn
